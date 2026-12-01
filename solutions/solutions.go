@@ -1,18 +1,18 @@
 package solutions
 
 import (
+	"sort"
+
 	"adventofcode/solutions/shared"
 	"adventofcode/solutions/y2021"
 	"adventofcode/solutions/y2022"
 	"adventofcode/solutions/y2023"
 	"adventofcode/solutions/y2024"
 	"adventofcode/solutions/y2025"
-	"sort"
+	"adventofcode/solutions/y2026"
 )
 
-var (
-	internalSolvers = make(map[date]shared.Solver)
-)
+var internalSolvers = make(map[date]shared.Solver)
 
 type date struct {
 	year string
@@ -25,6 +25,7 @@ func init() {
 	loadSolvers("2023", y2023.Solvers)
 	loadSolvers("2024", y2024.Solvers)
 	loadSolvers("2025", y2025.Solvers)
+	loadSolvers("2026", y2026.Solvers)
 }
 
 func loadSolvers(year string, solvers map[string]shared.Solver) {
