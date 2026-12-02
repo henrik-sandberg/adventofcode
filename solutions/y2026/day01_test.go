@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestDay10(t *testing.T) {
+func TestDay01(t *testing.T) {
 	sampleInput := `57
 57
 55
