@@ -1,7 +1,6 @@
 package y2026
 
 import (
-	"cmp"
 	"slices"
 
 	"adventofcode/solutions/shared"
@@ -10,31 +9,20 @@ import (
 func Day02(input []string) (solution shared.Solution[int, int]) {
 	waypoints := []byte("roygbv")
 	program := []byte(input[0])
-	distance := func(pr []byte) int {
-		idx := 0
-		res := 0
-		for _, b := range pr {
-			steps := slices.Index(waypoints, b) - idx
-			if steps < 1 {
-				steps += len(waypoints)
-			}
-			idx = (idx + steps) % len(waypoints)
-			res += steps
+	idx := 0
+	lastStop := len(waypoints)
+	for _, p := range program {
+		target := slices.Index(waypoints, p)
+		steps := target - idx
+		if steps < 1 {
+			steps += len(waypoints)
 		}
-		return res
+		solution.Part1 += steps
+		idx = target
+		if target > 0 {
+			lastStop = min(lastStop, target)
+		}
 	}
-	solution.Part1 = distance(program)
-
-	slices.SortFunc(program, func(a, b byte) int {
-		if a == 'r' {
-			return -1
-		}
-		if b == 'r' {
-			return 1
-		}
-		return -cmp.Compare(slices.Index(waypoints, a), slices.Index(waypoints, b))
-	})
-	solution.Part2 = distance(program)
-
+	solution.Part2 = len(waypoints)*(len(program)-1) + lastStop
 	return
 }
