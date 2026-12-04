@@ -84,7 +84,7 @@ func GaussianElimination(mat [][]*big.Rat) []*big.Rat {
 
 	zero := big.NewRat(0, 1)
 
-	for col := 0; col < n; col++ {
+	for col := range n {
 		// Find pivot
 		pivot := col
 		for pivot < n && mat[pivot][col].Cmp(zero) == 0 {
@@ -104,7 +104,7 @@ func GaussianElimination(mat [][]*big.Rat) []*big.Rat {
 		}
 
 		// Eliminate other rows
-		for i := 0; i < n; i++ {
+		for i := range n {
 			if i == col {
 				continue
 			}

@@ -1,0 +1,9 @@
+package y2026
+
+import (
+	"adventofcode/solutions/shared"
+)
+
+func Day04(input []string) (solution shared.Solution[int, int]) {
+	return
+}
