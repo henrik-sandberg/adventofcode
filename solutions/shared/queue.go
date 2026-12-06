@@ -1,32 +1,56 @@
 package shared
 
-type PriorityQueue[T any] []*Item[T]
+type PriorityQueue[T any] struct {
+	items []pqItem[T]
+}
 
-type Item[T any] struct {
-	Value    T
-	Priority int // Lower is higher priority
+type pqItem[T any] struct {
+	value    T
+	priority int // Lower is higher priority
 }
 
 func (pq *PriorityQueue[T]) Len() int {
-	return len(*pq)
+	return len(pq.items)
 }
 
-func (pq *PriorityQueue[T]) Less(i, j int) bool {
-	return (*pq)[i].Priority < (*pq)[j].Priority
+func (pq *PriorityQueue[T]) Push(value T, priority int) {
+	pq.items = append(pq.items, pqItem[T]{value: value, priority: priority})
+	for i := len(pq.items) - 1; i > 0; {
+		parent := (i - 1) / 2
+		if pq.items[parent].priority <= pq.items[i].priority {
+			break
+		}
+		pq.items[parent], pq.items[i] = pq.items[i], pq.items[parent]
+		i = parent
+	}
 }
 
-func (pq *PriorityQueue[T]) Swap(i, j int) {
-	(*pq)[i], (*pq)[j] = (*pq)[j], (*pq)[i]
-}
+func (pq *PriorityQueue[T]) Pop() (T, int, bool) {
+	var zero T
+	n := len(pq.items)
+	if n == 0 {
+		return zero, 0, false
+	}
+	top := pq.items[0]
+	n--
+	pq.items[0] = pq.items[n]
+	pq.items[n] = pqItem[T]{} // Clear trailing slot so GC can reclaim references
+	pq.items = pq.items[:n]
 
-func (pq *PriorityQueue[T]) Push(x interface{}) {
-	*pq = append(*pq, x.(*Item[T]))
-}
-
-func (pq *PriorityQueue[T]) Pop() interface{} {
-	old := *pq
-	n := len(old)
-	item := old[n-1]
-	*pq = old[:n-1]
-	return item
+	for i := 0; ; {
+		left := 2*i + 1
+		if left >= n {
+			break
+		}
+		smallest := left
+		if right := left + 1; right < n && pq.items[right].priority < pq.items[left].priority {
+			smallest = right
+		}
+		if pq.items[i].priority <= pq.items[smallest].priority {
+			break
+		}
+		pq.items[i], pq.items[smallest] = pq.items[smallest], pq.items[i]
+		i = smallest
+	}
+	return top.value, top.priority, true
 }

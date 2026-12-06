@@ -1,7 +1,6 @@
 package y2024
 
 import (
-	"container/heap"
 	"maps"
 	"math"
 
@@ -20,14 +19,13 @@ func Day16(input []string) (solution shared.Solution[int, int]) {
 	best := math.MaxInt
 	dist := map[pathkey]int{{start, 1}: 0}
 	seen := map[complex128]bool{start: true}
-	pq := &shared.PriorityQueue[reindeer]{}
-	heap.Init(pq)
+	var pq shared.PriorityQueue[reindeer]
 	enqueue := func(r reindeer) {
-		heap.Push(pq, &shared.Item[reindeer]{Value: r, Priority: r.cost})
+		pq.Push(r, r.cost)
 	}
 	enqueue(reindeer{start, 1, 0, map[complex128]bool{start: true}})
 	for pq.Len() > 0 {
-		current := heap.Pop(pq).(*shared.Item[reindeer]).Value
+		current, _, _ := pq.Pop()
 		key := pathkey{current.position, current.direction}
 		if previous, ok := dist[key]; ok && current.cost > previous {
 			continue

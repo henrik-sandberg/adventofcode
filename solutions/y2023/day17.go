@@ -2,7 +2,6 @@ package y2023
 
 import (
 	"adventofcode/solutions/shared"
-	"container/heap"
 )
 
 func Day17(input []string) (solution shared.Solution[int, int]) {
@@ -13,15 +12,14 @@ func Day17(input []string) (solution shared.Solution[int, int]) {
 			tile      complex128
 			direction complex128
 		}
-		pq := &shared.PriorityQueue[position]{}
-		heap.Push(pq, &shared.Item[position]{Value: position{tile: 0, direction: 1}, Priority: 0})
-		heap.Push(pq, &shared.Item[position]{Value: position{tile: 0, direction: 1i}, Priority: 0})
+		var pq shared.PriorityQueue[position]
+		pq.Push(position{tile: 0, direction: 1}, 0)
+		pq.Push(position{tile: 0, direction: 1i}, 0)
 		seen := map[position]bool{}
-		for len(*pq) > 0 {
-			item := heap.Pop(pq).(*shared.Item[position])
-			pos := item.Value
+		for pq.Len() > 0 {
+			pos, cost, _ := pq.Pop()
 			if pos.tile == target {
-				return item.Priority
+				return cost
 			}
 			if seen[pos] {
 				continue
@@ -34,11 +32,11 @@ func Day17(input []string) (solution shared.Solution[int, int]) {
 					if _, ok := grid[next]; !ok {
 						break
 					}
-					cost := item.Priority
+					c := cost
 					for step := 1; step <= k; step++ {
-						cost += int(grid[pos.tile+dir*complex(float64(step), 0)] - '0')
+						c += int(grid[pos.tile+dir*complex(float64(step), 0)] - '0')
 					}
-					heap.Push(pq, &shared.Item[position]{Value: position{next, dir}, Priority: cost})
+					pq.Push(position{next, dir}, c)
 				}
 			}
 		}
