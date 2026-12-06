@@ -8,35 +8,35 @@ func Day17(input []string) (solution shared.Solution[int, int]) {
 	grid := shared.NewGrid(input)
 	target := complex(float64(len(input[0])-1), float64(len(input)-1))
 	solver := func(minSteps, maxSteps int) int {
-		type position struct {
-			tile      complex128
+		type pathkey struct {
+			position  complex128
 			direction complex128
 		}
-		var pq shared.PriorityQueue[position]
-		pq.Push(position{tile: 0, direction: 1}, 0)
-		pq.Push(position{tile: 0, direction: 1i}, 0)
-		seen := map[position]bool{}
+		seen := make(map[pathkey]bool)
+		var pq shared.PriorityQueue[pathkey]
+		pq.Push(pathkey{0, 1}, 0)
+		pq.Push(pathkey{0, 1i}, 0)
 		for pq.Len() > 0 {
-			pos, cost, _ := pq.Pop()
-			if pos.tile == target {
+			key, cost, _ := pq.Pop()
+			if key.position == target {
 				return cost
 			}
-			if seen[pos] {
+			if seen[key] {
 				continue
 			}
-			seen[pos] = true
+			seen[key] = true
 			for _, turn := range []complex128{1i, -1i} {
-				dir := pos.direction * turn
+				dir := key.direction * turn
 				for k := minSteps; k <= maxSteps; k++ {
-					next := pos.tile + dir*complex(float64(k), 0)
+					next := key.position + dir*complex(float64(k), 0)
 					if _, ok := grid[next]; !ok {
 						break
 					}
 					c := cost
 					for step := 1; step <= k; step++ {
-						c += int(grid[pos.tile+dir*complex(float64(step), 0)] - '0')
+						c += int(grid[key.position+dir*complex(float64(step), 0)] - '0')
 					}
-					pq.Push(position{next, dir}, c)
+					pq.Push(pathkey{next, dir}, c)
 				}
 			}
 		}

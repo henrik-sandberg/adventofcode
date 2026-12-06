@@ -1,9 +1,6 @@
 package y2024
 
 import (
-	"maps"
-	"math"
-
 	"adventofcode/solutions/shared"
 )
 
@@ -15,27 +12,23 @@ func Day16(input []string) (solution shared.Solution[int, int]) {
 	}
 	start := m.FindAny('S')
 	target := m.FindAny('E')
-	m[start], m[target] = '.', '.'
-	best := math.MaxInt
-	dist := map[pathkey]int{{start, 1}: 0}
-	seen := map[complex128]bool{start: true}
-	var pq shared.PriorityQueue[reindeer]
-	enqueue := func(r reindeer) {
-		pq.Push(r, r.cost)
-	}
-	enqueue(reindeer{start, 1, 0, map[complex128]bool{start: true}})
+	costs := map[pathkey]int{{start, 1}: 0}
+	parents := make(map[pathkey][]pathkey)
+	var backtrack []pathkey
+	var pq shared.PriorityQueue[pathkey]
+	pq.Push(pathkey{start, 1}, 0)
 	for pq.Len() > 0 {
-		current, _, _ := pq.Pop()
-		key := pathkey{current.position, current.direction}
-		if previous, ok := dist[key]; ok && current.cost > previous {
+		current, cost, _ := pq.Pop()
+		if cost > costs[current] {
 			continue
 		}
-		dist[key] = current.cost
-		if current.position == target && current.cost <= best {
-			for k := range current.seen {
-				seen[k] = true
-			}
-			best = current.cost
+		if len(backtrack) > 0 && cost > solution.Part1 {
+			break
+		}
+		if current.position == target {
+			solution.Part1 = cost
+			backtrack = append(backtrack, current)
+			continue
 		}
 		for _, change := range []struct {
 			dir  complex128
@@ -43,25 +36,28 @@ func Day16(input []string) (solution shared.Solution[int, int]) {
 		}{{1, 1}, {-1i, 1001}, {1i, 1001}} {
 			dir := current.direction * change.dir
 			next := current.position + dir
-			key := pathkey{next, dir}
-			if _, ok := dist[key]; ok {
+			if m[next] == '#' {
 				continue
 			}
-			if m[next] == '.' {
-				p := maps.Clone(current.seen)
-				p[next] = true
-				enqueue(reindeer{next, dir, current.cost + change.cost, p})
+			nextKey := pathkey{next, dir}
+			nextCost := cost + change.cost
+			if prevCost, ok := costs[nextKey]; !ok || nextCost < prevCost {
+				costs[nextKey] = nextCost
+				parents[nextKey] = []pathkey{current}
+				pq.Push(nextKey, nextCost)
+			} else if prevCost == nextCost {
+				parents[nextKey] = append(parents[nextKey], current)
 			}
 		}
 	}
-	solution.Part1 = best
-	solution.Part2 = len(seen)
+	bestTiles := make(map[complex128]bool)
+	for len(backtrack) > 0 {
+		current := backtrack[0]
+		backtrack = backtrack[1:]
+		bestTiles[current.position] = true
+		backtrack = append(backtrack, parents[current]...)
+		delete(parents, current)
+	}
+	solution.Part2 = len(bestTiles)
 	return
-}
-
-type reindeer struct {
-	position  complex128
-	direction complex128
-	cost      int
-	seen      map[complex128]bool
 }

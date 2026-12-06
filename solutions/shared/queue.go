@@ -1,18 +1,23 @@
 package shared
 
+// PriorityQueue is a generic min-heap where lower priority numbers are popped first.
+// The zero value is an empty queue ready to use.
 type PriorityQueue[T any] struct {
 	items []pqItem[T]
 }
 
 type pqItem[T any] struct {
 	value    T
-	priority int // Lower is higher priority
+	priority int
 }
 
+// Len returns the number of items currently in the queue.
 func (pq *PriorityQueue[T]) Len() int {
 	return len(pq.items)
 }
 
+// Push inserts value with the given priority. Lower priority numbers have higher
+// precedence and will be returned by Pop first.
 func (pq *PriorityQueue[T]) Push(value T, priority int) {
 	pq.items = append(pq.items, pqItem[T]{value: value, priority: priority})
 	for i := len(pq.items) - 1; i > 0; {
@@ -25,6 +30,8 @@ func (pq *PriorityQueue[T]) Push(value T, priority int) {
 	}
 }
 
+// Pop removes and returns the item with the lowest priority number, along with
+// its priority and true. If the queue is empty, it returns the zero value, 0, false.
 func (pq *PriorityQueue[T]) Pop() (T, int, bool) {
 	var zero T
 	n := len(pq.items)
