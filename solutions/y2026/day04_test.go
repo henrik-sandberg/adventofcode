@@ -6,17 +6,41 @@ import (
 )
 
 func TestDay04(t *testing.T) {
-	sampleInput := ``
+	sampleInput := `rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???`
 
 	input := strings.Split(sampleInput, "\n")
 
 	res := Day04(input)
 
-	if expected := 0; expected != res.Part1 {
+	if expected := 16; expected != res.Part1 {
 		t.Errorf("part1: expected %d, got %d", expected, res.Part1)
 	}
 
-	if expected := 0; expected != res.Part2 {
+	sampleInput = `rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r`
+
+	input = strings.Split(sampleInput, "\n")
+
+	res = Day04(input)
+
+	if expected := 16; expected != res.Part2 {
 		t.Errorf("part2: expected %d, got %d", expected, res.Part2)
 	}
 }
