@@ -1,18 +1,17 @@
 package y2026
 
 import (
-	"adventofcode/solutions/shared"
 	"math"
 	"strconv"
 	"strings"
+
+	"adventofcode/solutions/shared"
 )
 
 func Day08(input []string) (solution shared.Solution[string, string]) {
-	seed, _ := strings.CutPrefix(input[0], "Seed: ")
-	passwordStart, _ := strings.CutPrefix(input[1], "Password start: ")
-	passwordLength, _ := strings.CutPrefix(input[2], "Password length: ")
-	start, _ := strconv.Atoi(passwordStart)
-	length, _ := strconv.Atoi(passwordLength)
+	seed := strings.TrimPrefix(input[0], "Seed: ")
+	start, _ := strconv.Atoi(strings.TrimPrefix(input[1], "Password start: "))
+	length, _ := strconv.Atoi(strings.TrimPrefix(input[2], "Password length: "))
 
 	previousIndex := func(idx int) int {
 		q := idx + 1 - len(seed)
@@ -23,7 +22,7 @@ func Day08(input []string) (solution shared.Solution[string, string]) {
 
 	solve := func(start, length int) string {
 		var builder strings.Builder
-		builder.Grow(len(seed))
+		builder.Grow(length)
 		for n := range length {
 			idx := start + n - 1
 			for idx >= len(seed) {
