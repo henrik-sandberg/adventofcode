@@ -14,7 +14,7 @@ var Solvers = map[string]shared.Solver{
 	"07": shared.WrapSolution(Day07),
 	"08": shared.WrapSolution(Day08),
 	//	"09": shared.WrapSolution(Day09),
-	//	"10": shared.WrapSolution(Day10),
+	"10": shared.WrapSolution(Day10),
 	//	"11": shared.WrapSolution(Day11),
 	//	"12": shared.WrapSolution(Day12),
 }

@@ -16,7 +16,7 @@ func TestDay06(t *testing.T) {
 
 	input := strings.Split(sampleInput, "\n")
 
-	res := day06solver(input, "7", map[string]complex128{
+	res := day06(input, "7", map[string]complex128{
 		"1": 11 + 20i,
 		"2": 10 + 22i,
 		"3": 12 + 20i,

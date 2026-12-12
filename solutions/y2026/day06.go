@@ -10,14 +10,14 @@ import (
 )
 
 func Day06(input []string) (solution shared.Solution[string, string]) {
-	return day06solver(input, "2026", map[string]complex128{
+	return day06(input, "2026", map[string]complex128{
 		"1": 47 + 30i,
 		"2": 29 + 59i,
 		"3": 56 + 35i,
 	})
 }
 
-func day06solver(input []string, targetID string, expectedCoordinates map[string]complex128) (solution shared.Solution[string, string]) {
+func day06(input []string, targetID string, expectedCoordinates map[string]complex128) (solution shared.Solution[string, string]) {
 	graph := make(map[string][]string)
 	for _, line := range input {
 		from, targets, _ := strings.Cut(line, "-")
