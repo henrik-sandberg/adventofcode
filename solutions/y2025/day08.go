@@ -7,10 +7,10 @@ import (
 )
 
 func Day08(input []string) (solution shared.Solution[int, int]) {
-	return day08solve(input, 1000)
+	return day08(input, 1000)
 }
 
-func day08solve(input []string, pairs int) (solution shared.Solution[int, int]) {
+func day08(input []string, pairs int) (solution shared.Solution[int, int]) {
 	type point struct {
 		id      int
 		x, y, z int

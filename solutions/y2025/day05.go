@@ -14,9 +14,9 @@ func Day05(input []string) (solution shared.Solution[int, int]) {
 	var ranges []Range
 	idx := 0
 	for ; input[idx] != ""; idx++ {
-		s := strings.Split(input[idx], "-")
-		f, _ := strconv.Atoi(s[0])
-		t, _ := strconv.Atoi(s[1])
+		from, to, _ := strings.Cut(input[idx], "-")
+		f, _ := strconv.Atoi(from)
+		t, _ := strconv.Atoi(to)
 		ranges = append(ranges, Range{from: f, to: t})
 	}
 	slices.SortFunc(ranges, func(a, b Range) int {
