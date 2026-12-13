@@ -22,13 +22,13 @@ import (
 */
 
 func Day17(input []string) (solution shared.Solution[string, int]) {
-	registerA, _ := strconv.Atoi(strings.Split(input[0], " ")[2])
-	program := shared.IntSlice(strings.Split(strings.Split(input[4], " ")[1], ","))
+	registerA, _ := strconv.Atoi(strings.Fields(input[0])[2])
+	program := shared.IntSlice(strings.Split(strings.Fields(input[4])[1], ","))
 	slices.Reverse(program)
 	out := func(a int) int {
 		return a&7 ^ 3 ^ a/(1<<(a&7^5))&7
 	}
-	output := []string{}
+	var output []string
 	for registerA != 0 {
 		output = append(output, fmt.Sprint(out(registerA)))
 		registerA >>= 3
