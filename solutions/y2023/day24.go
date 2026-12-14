@@ -78,10 +78,10 @@ func day24solve(input []string, from, to float64) (solution shared.Solution[int,
 	}
 
 	mat := append(generateCrossProductRows(equations[0], equations[1]), generateCrossProductRows(equations[0], equations[2])...)
-	solved := shared.GaussianElimination(mat)
+	solved, _ := shared.GaussianElimination(mat, 1)
 	sum := new(big.Rat)
-	sum.Add(solved[0], solved[1])
-	sum.Add(sum, solved[2])
+	sum.Add(solved[0][0], solved[1][0])
+	sum.Add(sum, solved[2][0])
 	solution.Part2, _ = strconv.Atoi(sum.FloatString(0))
 	return
 }

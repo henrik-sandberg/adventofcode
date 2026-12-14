@@ -1,6 +1,7 @@
 package shared
 
 import (
+	"fmt"
 	"math"
 	"math/big"
 )
@@ -77,51 +78,139 @@ func PositiveMod(i, mod int) int {
 	return (i%mod + mod) % mod
 }
 
-// Solves an n×(n+1) augmented matrix in-place.
-// Returns solution vector of length n.
-func GaussianElimination(mat [][]*big.Rat) []*big.Rat {
-	n := len(mat)
+// GaussianElimination solves a system of linear equations using
+// Gauss-Jordan elimination.
+//
+// The matrix must contain the coefficients of the variables followed
+// by rhs columns containing the right-hand sides.
+//
+// The matrix may be rectangular and is modified in place.
+//
+// Returns a solution matrix where each row corresponds to a variable
+// and each column corresponds to a right-hand side. Variables that
+// cannot be uniquely determined have nil values.
+//
+// Returns an error if the system is inconsistent or the matrix is invalid.
+func GaussianElimination(mat [][]*big.Rat, rhs int) ([][]*big.Rat, error) {
+	rows := len(mat)
+	if rows == 0 {
+		return nil, fmt.Errorf("empty matrix")
+	}
+
+	cols := len(mat[0])
+	vars := cols - rhs
+
+	if rhs < 1 || vars < 1 {
+		return nil, fmt.Errorf("invalid matrix dimensions")
+	}
+
+	for _, row := range mat {
+		if len(row) != cols {
+			return nil, fmt.Errorf("inconsistent row lengths")
+		}
+	}
 
 	zero := big.NewRat(0, 1)
+	pivotRow := 0
 
-	for col := range n {
-		// Find pivot
-		pivot := col
-		for pivot < n && mat[pivot][col].Cmp(zero) == 0 {
+	// Track pivot row for each variable.
+	pivots := make([]int, vars)
+	for i := range pivots {
+		pivots[i] = -1
+	}
+
+	// Forward elimination (Gauss-Jordan).
+	for col := 0; col < vars && pivotRow < rows; col++ {
+		// Find pivot.
+		pivot := pivotRow
+		for pivot < rows && mat[pivot][col].Cmp(zero) == 0 {
 			pivot++
 		}
-		if pivot == n {
-			return nil
+
+		if pivot == rows {
+			continue
 		}
 
-		// Swap rows
-		mat[col], mat[pivot] = mat[pivot], mat[col]
+		// Swap rows.
+		mat[pivotRow], mat[pivot] = mat[pivot], mat[pivotRow]
 
-		// Normalize pivot row
-		pivotVal := new(big.Rat).Set(mat[col][col])
-		for j := col; j <= n; j++ {
-			mat[col][j].Quo(mat[col][j], pivotVal)
+		// Normalize pivot row.
+		pivotVal := new(big.Rat).Set(mat[pivotRow][col])
+		for j := col; j < cols; j++ {
+			mat[pivotRow][j].Quo(mat[pivotRow][j], pivotVal)
 		}
 
-		// Eliminate other rows
-		for i := range n {
-			if i == col {
+		// Eliminate other rows.
+		for i := 0; i < rows; i++ {
+			if i == pivotRow {
 				continue
 			}
+
 			factor := new(big.Rat).Set(mat[i][col])
-			if factor.Cmp(zero) == 0 {
+			if factor.Sign() == 0 {
 				continue
 			}
-			for j := col; j <= n; j++ {
-				tmp := new(big.Rat).Mul(factor, mat[col][j])
+
+			for j := col; j < cols; j++ {
+				tmp := new(big.Rat).Mul(factor, mat[pivotRow][j])
 				mat[i][j].Sub(mat[i][j], tmp)
 			}
 		}
+
+		pivots[col] = pivotRow
+		pivotRow++
 	}
 
-	solution := make([]*big.Rat, n)
-	for i := range n {
-		solution[i] = mat[i][n]
+	// Check for inconsistent equations.
+	for i := 0; i < rows; i++ {
+		allZero := true
+
+		for j := 0; j < vars; j++ {
+			if mat[i][j].Sign() != 0 {
+				allZero = false
+				break
+			}
+		}
+
+		if allZero {
+			for j := vars; j < cols; j++ {
+				if mat[i][j].Sign() != 0 {
+					return nil, fmt.Errorf("inconsistent system")
+				}
+			}
+		}
 	}
-	return solution
+
+	// Mark variables that depend on free variables as undetermined.
+	for col := 0; col < vars; col++ {
+		if pivots[col] == -1 {
+			continue
+		}
+
+		row := pivots[col]
+
+		for free := 0; free < vars; free++ {
+			if pivots[free] == -1 && mat[row][free].Sign() != 0 {
+				pivots[col] = -1
+				break
+			}
+		}
+	}
+
+	// Extract solutions.
+	solution := make([][]*big.Rat, vars)
+
+	for i := 0; i < vars; i++ {
+		solution[i] = make([]*big.Rat, rhs)
+
+		if pivots[i] == -1 {
+			continue
+		}
+
+		for j := 0; j < rhs; j++ {
+			solution[i][j] = new(big.Rat).Set(mat[pivots[i]][vars+j])
+		}
+	}
+
+	return solution, nil
 }

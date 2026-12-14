@@ -2,7 +2,7 @@ package y2023
 
 import (
 	"adventofcode/solutions/shared"
-	"math"
+	"slices"
 	"strings"
 )
 
@@ -16,7 +16,7 @@ func Day05(input []string) (solution shared.Solution[int, int]) {
 		Value  int
 		Length int
 	}
-	mappings := [][]Mapping{}
+	var mappings [][]Mapping
 	for _, line := range input[2:] {
 		if line == "" {
 			continue
@@ -26,8 +26,11 @@ func Day05(input []string) (solution shared.Solution[int, int]) {
 			continue
 		}
 		imap := shared.IntSlice(strings.Fields(line))
-		m := &mappings[len(mappings)-1]
-		*m = append(*m, Mapping{imap[0], imap[1], imap[2]})
+		mappings[len(mappings)-1] = append(mappings[len(mappings)-1], Mapping{
+			imap[0],
+			imap[1],
+			imap[2],
+		})
 	}
 
 	solver := func(seeds []Seed) int {
@@ -53,11 +56,9 @@ func Day05(input []string) (solution shared.Solution[int, int]) {
 			}
 			seeds = next
 		}
-		best := math.MaxInt
-		for _, seed := range seeds {
-			best = min(best, seed.Value)
-		}
-		return best
+		return slices.MinFunc(seeds, func(a, b Seed) int {
+			return a.Value - b.Value
+		}).Value
 	}
 	inp := shared.IntSlice(strings.Fields(input[0])[1:])
 	var seeds []Seed

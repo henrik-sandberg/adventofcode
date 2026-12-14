@@ -16,7 +16,8 @@ func Day11(input []string) (solution shared.Solution[int, int]) {
 		Condition byte // '<' or '>'
 		Threshold int
 	}
-	parse := func(s string) Instruction {
+	instructions := make([]Instruction, len(input))
+	for i, s := range input {
 		fs := strings.Fields(s)
 		inst := Instruction{Op: fs[3][0]}
 		if inst.Op == '+' {
@@ -28,11 +29,7 @@ func Day11(input []string) (solution shared.Solution[int, int]) {
 			inst.Condition = fs[7][0]
 			inst.Threshold, _ = strconv.Atoi(fs[8])
 		}
-		return inst
-	}
-	instructions := make([]Instruction, len(input))
-	for i, s := range input {
-		instructions[i] = parse(s)
+		instructions[i] = inst
 	}
 
 	acc := 2026

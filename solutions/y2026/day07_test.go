@@ -17,13 +17,9 @@ D is between E and B`
 
 	input := strings.Split(sampleInput, "\n")
 
-	res := Day07(input)
+	res := day07(input, "SHOVEL")
 
-	if expected := "10185,13797"; expected != res.Part1 {
-		t.Errorf("part1: expected %s, got %s", expected, res.Part1)
-	}
-
-	if expected := ""; expected != res.Part2 {
-		t.Errorf("part2: expected %s, got %s", expected, res.Part2)
+	if expected := "10185,13797"; expected != res {
+		t.Errorf("part1: expected %s, got %s", expected, res)
 	}
 }
