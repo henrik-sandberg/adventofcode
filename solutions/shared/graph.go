@@ -75,11 +75,11 @@ func NewDSU(n int) *DSU {
 	return &DSU{parent, rank}
 }
 
-func (d *DSU) find(x int) int {
-	if d.parent[x] != x {
-		d.parent[x] = d.find(d.parent[x])
+func (d *DSU) Clone() *DSU {
+	return &DSU{
+		parent: slices.Clone(d.parent),
+		rank:   slices.Clone(d.rank),
 	}
-	return d.parent[x]
 }
 
 // Joins the nodes U and V and merges the component roots
@@ -108,4 +108,11 @@ func (d *DSU) Components() iter.Seq[[]int] {
 		roots[r] = append(roots[r], i)
 	}
 	return maps.Values(roots)
+}
+
+func (d *DSU) find(x int) int {
+	if d.parent[x] != x {
+		d.parent[x] = d.find(d.parent[x])
+	}
+	return d.parent[x]
 }
