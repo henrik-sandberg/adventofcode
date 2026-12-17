@@ -2,8 +2,6 @@ package y2026
 
 import (
 	"adventofcode/solutions/shared"
-	"maps"
-	"slices"
 )
 
 func Day09(input []string) (solution shared.Solution[int, int]) {
@@ -30,28 +28,38 @@ func Day09(input []string) (solution shared.Solution[int, int]) {
 	}
 
 	deduce := func(c complex128) []Pipe {
-		opts := slices.Collect(maps.Values(pipes))
-		for _, dir := range []complex128{1, 1i, -1, -1i} {
-			if n, ok := grid[c+dir]; ok {
-				if !n.known {
+		var opts []Pipe
+
+		for _, p := range pipes {
+			valid := true
+
+			for _, dir := range []complex128{1, 1i, -1, -1i} {
+				n, exists := grid[c+dir]
+
+				if exists && !n.known {
 					continue
 				}
-				if dir == -n.u || dir == -n.v {
-					opts = slices.DeleteFunc(opts, func(p Pipe) bool {
-						return p.u != dir && p.v != dir // Requires connection
-					})
-					continue
+
+				required := exists && (dir == -n.u || dir == -n.v)
+				connects := p.u == dir || p.v == dir
+
+				if connects != required {
+					valid = false
+					break
 				}
 			}
-			opts = slices.DeleteFunc(opts, func(p Pipe) bool {
-				return p.u == dir || p.v == dir // Forbids connection
-			})
+
+			if valid {
+				opts = append(opts, p)
+			}
 		}
+
 		return opts
 	}
 
-	for {
-		updated := false
+	updated := true
+	for updated {
+		updated = false
 		for c, v := range grid {
 			if !v.known {
 				opts := deduce(c)
@@ -60,9 +68,6 @@ func Day09(input []string) (solution shared.Solution[int, int]) {
 					updated = true
 				}
 			}
-		}
-		if !updated {
-			break
 		}
 	}
 	for k, v := range grid {
